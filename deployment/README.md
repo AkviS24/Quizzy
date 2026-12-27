@@ -37,16 +37,32 @@ docker build --platform linux/arm64 -f deployment/backend.Dockerfile -t quizzy-d
 docker build --platform linux/arm64 -f deployment/frontend.Dockerfile -t quizzy-demo-web:2026-12-27 .
 ```
 
-The frontend build checks out the official Developer Akademie frontend at the
-pinned commit `ae8e8637e39d328e3b8a55670db77f121deffb49`. Its API base URL is
-rewritten to the same-origin `/quizzy-api/api/` prefix and root-absolute asset
-paths are scoped below `/quizzy/`. The upstream source is not modified. The
-user confirms that continuing permission for public demo use beyond the course
+The backend image installs the pinned Deno runtime together with FFmpeg,
+PyTorch and Whisper. The Deno installer requires `unzip`, which is included
+in the image's OS packages. The frontend build checks out the official
+Developer Akademie frontend at the pinned commit
+`ae8e8637e39d328e3b8a55670db77f121deffb49`. Its API base URL is rewritten to
+the same-origin `/quizzy-api/api/` prefix and root-absolute asset paths are
+scoped below `/quizzy/`. The upstream source is not modified. The user
+confirms that continuing permission for public demo use beyond the course
 period has been granted. Preserve the upstream license and attribution files.
 
-The backend image uses Python 3.12, FFmpeg, Deno, PyTorch and Whisper. ARM64
-build success and real transcription performance still require CI/build
-verification on the target architecture; no runtime readiness is claimed here.
+## Backend security and readiness
+
+- The application runs with `DEBUG=False`, secure auth cookies, HTTPS
+  redirects and HSTS. The initial HSTS max-age is one hour; increase it only
+  after the HTTPS route and subdomain behavior have been verified.
+- Django trusts the `X-Forwarded-Proto: https` header from the internal
+  reverse-proxy hop. The backend and frontend healthchecks set this header for
+  their internal readiness requests so HTTPS redirects do not cause false
+  healthcheck failures.
+- Quizzy currently has no email-sending feature. Django's `MAILERS` setting
+  is explicitly empty, rather than retaining the development-only console
+  mailer. If email functionality is added later, configure a production SMTP
+  mailer and test it separately.
+- The backend image uses Python 3.12, FFmpeg, Deno, PyTorch and Whisper.
+  ARM64 build success and real transcription performance still require CI/build
+  verification on the target architecture; no runtime readiness is claimed here.
 
 ## Host preparation (not performed)
 
