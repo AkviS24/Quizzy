@@ -17,6 +17,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY must be configured}
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be configured}
       WHISPER_MODEL: base
+      DENO_DIR: /tmp/deno
     volumes:
       - /srv/storage/webhosting/projects/Quizzy/data:/data
       - /srv/storage/webhosting/projects/Quizzy/whisper-cache:/home/quizzy/.cache/whisper
@@ -28,8 +29,8 @@ services:
     cap_drop:
       - ALL
     pids_limit: 256
-    mem_limit: 5g
-    cpus: 3.0
+    mem_limit: 4g
+    cpus: 2.0
     networks:
       - quizzy-internal
     healthcheck:
@@ -66,4 +67,4 @@ services:
 
 networks:
   quizzy-internal:
-    internal: true
+    driver: bridge
