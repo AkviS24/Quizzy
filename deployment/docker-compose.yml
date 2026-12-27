@@ -14,6 +14,8 @@ services:
       ALLOWED_HOSTS: "ak-coding.de,www.ak-coding.de,quizzy-demo-backend,localhost,127.0.0.1"
       CSRF_TRUSTED_ORIGINS: "https://ak-coding.de,https://www.ak-coding.de"
       AUTH_COOKIE_SECURE: "True"
+      SECURE_SSL_REDIRECT: "True"
+      SECURE_HSTS_SECONDS: "3600"
       GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY must be configured}
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be configured}
       WHISPER_MODEL: base
@@ -34,7 +36,11 @@ services:
     networks:
       - quizzy-internal
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)"]
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; request = urllib.request.Request('http://127.0.0.1:8000/healthz/', headers={'X-Forwarded-Proto': 'https'}); urllib.request.urlopen(request, timeout=3)"
       interval: 15s
       timeout: 5s
       start_period: 90s
