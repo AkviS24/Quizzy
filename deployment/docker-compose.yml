@@ -54,7 +54,7 @@ services:
     read_only: true
     tmpfs:
       - /var/cache/nginx:rw,noexec,nosuid,size=16m,uid=101,gid=101,mode=0750
-      - /var/run:rw,noexec,nosuid,size=4m
+      - /var/run:rw,noexec,nosuid,size=4m,uid=101,gid=101,mode=0750
       - /tmp:rw,noexec,nosuid,size=8m
     security_opt:
       - no-new-privileges:true
