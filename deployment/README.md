@@ -73,6 +73,9 @@ either image.
 
 ## Routes
 
+The outer Nginx route template is in `deployment/nginx-quizzy.conf`. It must be
+reviewed against the active T-95 server block before use.
+
 The outer Nginx configuration must:
 
 - proxy `/quizzy/` to `http://127.0.0.1:8005/` while stripping the
