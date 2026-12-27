@@ -51,6 +51,11 @@ jobs:
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Validate runtime Compose configuration
+        run: |
+          printf '%s\n' 'SECRET_KEY=ci-only-not-a-production-secret' 'GEMINI_API_KEY=ci-placeholder-not-used' > deployment/.env
+          docker compose --env-file deployment/.env -f deployment/docker-compose.yml config --quiet
+          rm deployment/.env
       - name: Build ARM64 backend image
         uses: docker/build-push-action@v6
         with:
