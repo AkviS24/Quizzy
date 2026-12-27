@@ -45,6 +45,7 @@ services:
     container_name: quizzy_demo_web
     profiles: ["on-demand"]
     restart: "no"
+    user: "101:101"
     depends_on:
       quizzy-demo-backend:
         condition: service_healthy
