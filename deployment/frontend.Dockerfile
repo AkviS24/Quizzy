@@ -1,7 +1,7 @@
 FROM alpine:3.22 AS frontend-source
 
 ARG FRONTEND_COMMIT=ae8e8637e39d328e3b8a55670db77f121deffb49
-RUN apk add --no-cache git
+RUN apk add --no-cache ca-certificates git
 RUN git clone --filter=blob:none https://github.com/Developer-Akademie-Backendkurs/project.Quizly.git /src \
     && git -C /src checkout "${FRONTEND_COMMIT}" \
     && test "$(git -C /src rev-parse HEAD)" = "${FRONTEND_COMMIT}" \
