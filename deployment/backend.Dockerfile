@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     XDG_CACHE_HOME=/home/quizzy/.cache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg ca-certificates curl tini \
+    ffmpeg ca-certificates curl tini unzip \
     && rm -rf /var/lib/apt/lists/*
 
 # Deno is required by the project's pinned yt-dlp setup.
