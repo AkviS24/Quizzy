@@ -1,0 +1,95 @@
+# Quizzy – T-95 On-Demand Deployment
+
+This directory contains the reproducible image recipes and the runtime Compose
+definition for the isolated Quizzy demo. It follows the existing Host Agent
+contract: the Agent starts the fixed service `quizzy-demo-web` with
+`docker compose ... --profile on-demand up -d --no-build quizzy-demo-web`.
+The web service starts the backend dependency and becomes healthy only after
+the backend readiness endpoint responds.
+
+## Fixed deployment identifiers
+
+| Setting | Value |
+|---|---|
+| Slug | `quizzy` |
+| Compose project | `quizzy-demo` |
+| Host Agent service | `quizzy-demo-web` |
+| Backend service | `quizzy-demo-backend` |
+| Host loopback port | `127.0.0.1:8005` |
+| Portfolio route | `/quizzy/` |
+| API route | `/quizzy-api/` |
+| Auto-stop | 1,800 seconds, managed by the Host Agent |
+
+Port 8005 is the next reserved demo port after KanMind (8003) and El Pollo Loco
+(8004). The host's current listener and Nginx configuration must be checked
+again before any server-side installation.
+
+## Images
+
+The Host Agent deliberately uses `--no-build`. Administrators must build and
+verify both images before the Compose file is installed into the root-owned
+Host Agent directory.
+
+From the repository root:
+
+```bash
+docker build --platform linux/arm64 -f deployment/backend.Dockerfile -t quizzy-demo-backend:2026-12-27 .
+docker build --platform linux/arm64 -f deployment/frontend.Dockerfile -t quizzy-demo-web:2026-12-27 .
+```
+
+The frontend build checks out the official Developer Akademie frontend at the
+pinned commit `ae8e8637e39d328e3b8a55670db77f121deffb49`. Its API base URL is
+rewritten to the same-origin `/quizzy-api/api/` prefix and root-absolute asset
+paths are scoped below `/quizzy/`. The upstream source is not modified.
+
+The backend image uses Python 3.12, FFmpeg, Deno, PyTorch and Whisper. ARM64
+build success and real transcription performance still require CI/build
+verification on the target architecture; no runtime readiness is claimed here.
+
+## Host preparation (not performed)
+
+Create the following directories on the T-95 with owner/group UID/GID 10001 and
+restrictive permissions (for example 0750):
+
+- `/srv/storage/webhosting/projects/Quizzy/data`
+- `/srv/storage/webhosting/projects/Quizzy/whisper-cache`
+
+The database and downloaded Whisper model cache persist across demo stops.
+Temporary audio is created in the container's `/tmp` and is discarded when
+the container stops. No user media is persisted by the current application.
+
+Place this Compose file and a root-owned `.env` file in the Host Agent's
+project directory. The environment file must contain generated values for
+`SECRET_KEY` and `GEMINI_API_KEY`; do not commit it. The application must
+run with `DEBUG=False`, secure auth cookies and the listed allowed hosts.
+
+The service publishes only on loopback. The internal Compose network is
+isolated from other containers; the backend needs outbound Internet access for
+YouTube retrieval, Gemini requests and initial Whisper model download. If
+network egress is unavailable, generation will fail. No secrets are baked into
+either image.
+
+## Routes
+
+The outer Nginx configuration must:
+
+- proxy `/quizzy/` to `http://127.0.0.1:8005/` while stripping the
+  `/quizzy/` prefix;
+- proxy `/quizzy-api/` to `http://127.0.0.1:8005/quizzy-api/` without
+  stripping that application prefix;
+- forward the original Host and `X-Forwarded-Proto` headers;
+- leave all existing demo locations unchanged.
+
+The internal Nginx service serves the frontend and forwards only the API and
+health paths to the backend.
+
+## Important boundaries
+
+- This is a prepared deployment definition, not permission to deploy or
+  activate Quizzy.
+- Quizzy remains `disabled` in the Permission Handler until image builds,
+  tests, resource usage and server readiness have been verified.
+- No server directories, images, Agent configuration, systemd units, Nginx
+  files or database records have been changed by this repository work.
+- The frontend repository's license/attribution notice must remain included in
+  the deployed frontend distribution.
