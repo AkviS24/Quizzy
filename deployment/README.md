@@ -40,7 +40,9 @@ docker build --platform linux/arm64 -f deployment/frontend.Dockerfile -t quizzy-
 The frontend build checks out the official Developer Akademie frontend at the
 pinned commit `ae8e8637e39d328e3b8a55670db77f121deffb49`. Its API base URL is
 rewritten to the same-origin `/quizzy-api/api/` prefix and root-absolute asset
-paths are scoped below `/quizzy/`. The upstream source is not modified.
+paths are scoped below `/quizzy/`. The upstream source is not modified. The
+user confirms that continuing permission for public demo use beyond the course
+period has been granted. Preserve the upstream license and attribution files.
 
 The backend image uses Python 3.12, FFmpeg, Deno, PyTorch and Whisper. ARM64
 build success and real transcription performance still require CI/build
@@ -63,8 +65,8 @@ project directory. The environment file must contain generated values for
 `SECRET_KEY` and `GEMINI_API_KEY`; do not commit it. The application must
 run with `DEBUG=False`, secure auth cookies and the listed allowed hosts.
 
-The service publishes only on loopback. The internal Compose network is
-isolated from other containers; the backend needs outbound Internet access for
+The service publishes only on loopback. Both services use a dedicated user-defined
+bridge network. The backend needs outbound Internet access for
 YouTube retrieval, Gemini requests and initial Whisper model download. If
 network egress is unavailable, generation will fail. No secrets are baked into
 either image.
