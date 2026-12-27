@@ -55,7 +55,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
       - name: Validate runtime Compose configuration
         run: |
-          printf '%s\\n' 'SECRET_KEY=ci-only-test-key-for-django-checks-not-a-production-secret-2026' 'GEMINI_API_KEY=ci-placeholder-not-used' > deployment/.env
+          printf '%s\n' 'SECRET_KEY=ci-only-test-key-for-django-checks-not-a-production-secret-2026' 'GEMINI_API_KEY=ci-placeholder-not-used' > deployment/.env
           docker compose --env-file deployment/.env -f deployment/docker-compose.yml config --quiet
           rm deployment/.env
       - name: Build ARM64 backend image
