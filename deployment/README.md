@@ -20,9 +20,9 @@ the backend readiness endpoint responds.
 | API route | `/quizzy-api/` |
 | Auto-stop | 1,800 seconds, managed by the Host Agent |
 
-Port 8005 is the next reserved demo port after KanMind (8003) and El Pollo Loco
-(8004). The host's current listener and Nginx configuration must be checked
-again before any server-side installation.
+Port 8005 is the next candidate after the documented demo allocations
+(KanMind 8003, El Pollo Loco 8004). It is not yet confirmed free: the host's
+current listener and Nginx configuration must be checked before installation.
 
 ## Images
 
