@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 
+from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import TokenError
@@ -47,6 +48,9 @@ def build_refresh_response(refresh):
         "access_token",
         str(refresh.access_token),
         httponly=True,
+        secure=settings.AUTH_COOKIE_SECURE,
+        samesite="Lax",
+        path="/",
     )
     return response
 
@@ -60,9 +64,17 @@ def build_logout_response():
 
 
 def set_auth_cookies(response, refresh):
-    """Set the HTTP-only access and refresh token cookies."""
-    response.set_cookie("access_token", str(refresh.access_token), httponly=True)
-    response.set_cookie("refresh_token", str(refresh), httponly=True)
+    """Set HTTP-only access and refresh cookies for this same-origin app."""
+    cookie_options = {
+        "httponly": True,
+        "secure": settings.AUTH_COOKIE_SECURE,
+        "samesite": "Lax",
+        "path": "/",
+    }
+    response.set_cookie(
+        "access_token", str(refresh.access_token), **cookie_options
+    )
+    response.set_cookie("refresh_token", str(refresh), **cookie_options)
 
 
 def blacklist_refresh_token(refresh_token):
@@ -75,8 +87,8 @@ def blacklist_refresh_token(refresh_token):
 
 def delete_auth_cookies(response):
     """Delete the authentication cookies from a response."""
-    response.delete_cookie("access_token")
-    response.delete_cookie("refresh_token")
+    response.delete_cookie("access_token", path="/", samesite="Lax")
+    response.delete_cookie("refresh_token", path="/", samesite="Lax")
 
 
 def get_refresh_token(refresh_token):
