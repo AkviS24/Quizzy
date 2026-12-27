@@ -29,17 +29,19 @@ jobs:
       - name: Run Django tests
         working-directory: BACKEND
         env:
-          SECRET_KEY: ci-only-not-a-production-secret
+          SECRET_KEY: ci-only-test-key-for-django-checks-not-a-production-secret-2026
           DEBUG: "False"
           GEMINI_API_KEY: ci-placeholder-not-used-by-unit-tests
         run: python manage.py test
       - name: Run Django deployment checks
         working-directory: BACKEND
         env:
-          SECRET_KEY: ci-only-not-a-production-secret
+          SECRET_KEY: ci-only-test-key-for-django-checks-not-a-production-secret-2026
           DEBUG: "False"
           GEMINI_API_KEY: ci-placeholder-not-used-by-unit-tests
           ALLOWED_HOSTS: localhost,127.0.0.1
+          SECURE_SSL_REDIRECT: "True"
+          SECURE_HSTS_SECONDS: "3600"
         run: python manage.py check --deploy
 
   arm64-images:
@@ -53,7 +55,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
       - name: Validate runtime Compose configuration
         run: |
-          printf '%s\n' 'SECRET_KEY=ci-only-not-a-production-secret' 'GEMINI_API_KEY=ci-placeholder-not-used' > deployment/.env
+          printf '%s\\n' 'SECRET_KEY=ci-only-test-key-for-django-checks-not-a-production-secret-2026' 'GEMINI_API_KEY=ci-placeholder-not-used' > deployment/.env
           docker compose --env-file deployment/.env -f deployment/docker-compose.yml config --quiet
           rm deployment/.env
       - name: Build ARM64 backend image
