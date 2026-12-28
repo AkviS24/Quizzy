@@ -42,16 +42,25 @@ PyTorch and Whisper. The Deno installer requires `unzip`, which is included
 in the image's OS packages. The frontend build checks out the official
 Developer Akademie frontend at the pinned commit
 `ae8e8637e39d328e3b8a55670db77f121deffb49`. Its API base URL is rewritten to
-the same-origin `/quizzy-api/api/` prefix and root-absolute asset paths are
-scoped below `/quizzy/`. The upstream source is not modified. The user
-confirms that continuing permission for public demo use beyond the course
-period has been granted. Preserve the upstream license and attribution files.
+the same-origin `/quizzy-api/` prefix and root-absolute asset paths are
+scoped below `/quizzy/`. A build-time patch adds CSRF-token retrieval and
+sends the token in the `X-CSRFToken` header for unsafe API requests. The
+upstream repository remains pinned and is not modified; the patch is kept in
+this repository at `deployment/patch-quizly-csrf.py`. The user confirms that
+continuing permission for public demo use beyond the course period has been
+granted. Preserve the upstream license and attribution files.
 
 ## Backend security and readiness
 
 - The application runs with `DEBUG=False`, secure auth cookies, HTTPS
   redirects and HSTS. The initial HSTS max-age is one hour; increase it only
   after the HTTPS route and subdomain behavior have been verified.
+- Unsafe API requests are checked by Django's CSRF middleware through the
+  configured cookie authentication class, including login, registration,
+  refresh and logout. The `GET /api/csrf/` endpoint issues the CSRF cookie
+  and returns a masked token for the same-origin frontend. The frontend sends
+  that token in `X-CSRFToken`; the authentication JWT cookies remain
+  HTTP-only.
 - Django trusts the `X-Forwarded-Proto: https` header from the internal
   reverse-proxy hop. The backend and frontend healthchecks set this header for
   their internal readiness requests so HTTPS redirects do not cause false
