@@ -45,7 +45,7 @@ def build_refresh_response(refresh):
         status=status.HTTP_200_OK,
     )
     response.set_cookie(
-        "access_token",
+        "quizzy_access_token",
         str(refresh.access_token),
         httponly=True,
         secure=settings.AUTH_COOKIE_SECURE,
@@ -72,9 +72,9 @@ def set_auth_cookies(response, refresh):
         "path": "/",
     }
     response.set_cookie(
-        "access_token", str(refresh.access_token), **cookie_options
+        "quizzy_access_token", str(refresh.access_token), **cookie_options
     )
-    response.set_cookie("refresh_token", str(refresh), **cookie_options)
+    response.set_cookie("quizzy_refresh_token", str(refresh), **cookie_options)
 
 
 def blacklist_refresh_token(refresh_token):
@@ -87,8 +87,8 @@ def blacklist_refresh_token(refresh_token):
 
 def delete_auth_cookies(response):
     """Delete the authentication cookies from a response."""
-    response.delete_cookie("access_token", path="/", samesite="Lax")
-    response.delete_cookie("refresh_token", path="/", samesite="Lax")
+    response.delete_cookie("quizzy_access_token", path="/", samesite="Lax")
+    response.delete_cookie("quizzy_refresh_token", path="/", samesite="Lax")
 
 
 def get_refresh_token(refresh_token):

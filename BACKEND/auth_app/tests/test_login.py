@@ -25,7 +25,7 @@ class LoginTest(APITestCase):
         self.assertEqual(response.data["detail"], "Login successfully!")
         self.assertEqual(response.data["user"]["username"], "testuser")
 
-        for cookie_name in ("access_token", "refresh_token"):
+        for cookie_name in ("quizzy_access_token", "quizzy_refresh_token"):
             self.assertIn(cookie_name, response.cookies)
             self.assertTrue(response.cookies[cookie_name]["httponly"])
 
@@ -37,5 +37,5 @@ class LoginTest(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertNotIn("access_token", response.cookies)
-        self.assertNotIn("refresh_token", response.cookies)
+        self.assertNotIn("quizzy_access_token", response.cookies)
+        self.assertNotIn("quizzy_refresh_token", response.cookies)

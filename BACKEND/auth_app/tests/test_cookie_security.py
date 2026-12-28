@@ -17,7 +17,7 @@ class AuthCookieSecurityTests(SimpleTestCase):
         refresh = SimpleNamespace(access_token="access-token")
         set_auth_cookies(response, refresh)
 
-        for name in ("access_token", "refresh_token"):
+        for name in ("quizzy_access_token", "quizzy_refresh_token"):
             cookie = response.cookies[name]
             self.assertTrue(cookie["secure"])
             self.assertTrue(cookie["httponly"])

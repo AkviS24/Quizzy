@@ -17,13 +17,13 @@ class RefreshTokenTest(APITestCase):
     def test_refresh_token(self):
         """Verify a valid refresh token issues a new access-token cookie."""
         refresh = RefreshToken.for_user(self.user)
-        self.client.cookies["refresh_token"] = str(refresh)
+        self.client.cookies["quizzy_refresh_token"] = str(refresh)
         response = self.client.post("/api/token/refresh/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["detail"], "Token refreshed")
-        self.assertIn("access_token", response.cookies)
-        self.assertTrue(response.cookies["access_token"]["httponly"])
+        self.assertIn("quizzy_access_token", response.cookies)
+        self.assertTrue(response.cookies["quizzy_access_token"]["httponly"])
 
     def test_refresh_without_token(self):
         """Reject a refresh request when no refresh token is provided."""
@@ -33,15 +33,15 @@ class RefreshTokenTest(APITestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
-        self.assertNotIn("access_token", response.cookies)
+        self.assertNotIn("quizzy_access_token", response.cookies)
 
     def test_refresh_with_invalid_token(self):
         """Reject a refresh request containing an invalid token."""
-        self.client.cookies["refresh_token"] = "invalid-token"
+        self.client.cookies["quizzy_refresh_token"] = "invalid-token"
         response = self.client.post("/api/token/refresh/")
 
         self.assertEqual(
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
-        self.assertNotIn("access_token", response.cookies)
+        self.assertNotIn("quizzy_access_token", response.cookies)

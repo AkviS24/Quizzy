@@ -54,7 +54,7 @@ class RefreshTokenView(APIView):
 
     def post(self, request):
         """Refresh the access token using the refresh-token cookie."""
-        token_value = request.COOKIES.get("refresh_token")
+        token_value = request.COOKIES.get("quizzy_refresh_token")
         refresh = get_refresh_token(token_value)
         if refresh is None:
             return Response(
@@ -71,7 +71,7 @@ class LogoutView(APIView):
 
     def post(self, request):
         """Revoke authentication tokens and clear their cookies."""
-        refresh_token = request.COOKIES.get("refresh_token")
+        refresh_token = request.COOKIES.get("quizzy_refresh_token")
         revoke_auth_tokens(request.auth, refresh_token)
         response = build_logout_response()
         delete_auth_cookies(response)

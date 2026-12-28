@@ -11,7 +11,7 @@ class CookieJWTAuthentication(JWTAuthentication):
 
     def authenticate(self, request):
         """Validate the access token and reject revoked tokens."""
-        access_token = request.COOKIES.get("access_token")
+        access_token = request.COOKIES.get("quizzy_access_token")
 
         if not access_token:
             return None
