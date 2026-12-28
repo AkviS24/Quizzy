@@ -14,3 +14,4 @@ sqlparse==0.6.0
 torch==2.14.1
 tzdata==2026.4
 yt-dlp[default]==2026.9.27.232945.dev0
+gunicorn==23.0.0

@@ -1,5 +1,9 @@
 """API views for user authentication."""
 
+from django.http import JsonResponse
+from django.middleware.csrf import get_token
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,6 +18,13 @@ from ..functions import (
     revoke_auth_tokens,
 )
 from .serializers import LoginSerializer, RegistrationSerializer
+
+
+@require_GET
+@ensure_csrf_cookie
+def csrf_token_view(request):
+    """Issue a CSRF cookie and return its masked token to the same-origin client."""
+    return JsonResponse({"csrfToken": get_token(request)})
 
 
 class RegistrationView(APIView):
@@ -51,10 +62,10 @@ class LoginView(APIView):
 
 class RefreshTokenView(APIView):
     """Handle access-token refresh requests."""
-
+    
     def post(self, request):
         """Refresh the access token using the refresh-token cookie."""
-        token_value = request.COOKIES.get("refresh_token")
+        token_value = request.COOKIES.get("quizzy_refresh_token")
         refresh = get_refresh_token(token_value)
         if refresh is None:
             return Response(
@@ -71,7 +82,7 @@ class LogoutView(APIView):
 
     def post(self, request):
         """Revoke authentication tokens and clear their cookies."""
-        refresh_token = request.COOKIES.get("refresh_token")
+        refresh_token = request.COOKIES.get("quizzy_refresh_token")
         revoke_auth_tokens(request.auth, refresh_token)
         response = build_logout_response()
         delete_auth_cookies(response)
