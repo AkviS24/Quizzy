@@ -5,7 +5,7 @@ RUN apk add --no-cache ca-certificates git
 RUN git clone --filter=blob:none https://github.com/Developer-Akademie-Backendkurs/project.Quizly.git /src \
     && git -C /src checkout "${FRONTEND_COMMIT}" \
     && test "$(git -C /src rev-parse HEAD)" = "${FRONTEND_COMMIT}" \
-    && sed -i 's#http://127.0.0.1:8000/api/#/quizzy-api/api/#' /src/shared/js/config.js \
+    && sed -i 's#http://127.0.0.1:8000/api/#/quizzy-api/#' /src/shared/js/config.js \
     && find /src -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' \) \
        -exec sed -i 's#"/assets/#"/quizzy/assets/#g; s#'\''/assets/#'\''/quizzy/assets/#g; s#url(/assets/#url(/quizzy/assets/#g; s#url("/assets/#url("/quizzy/assets/#g; s#"/pages/#"/quizzy/pages/#g; s#'\''/pages/#'\''/quizzy/pages/#g; s#`/pages/#`/quizzy/pages/#g' {} + \
     && grep -q '/quizzy/pages/' /src/shared/js/auth.js \
